@@ -705,6 +705,7 @@
             <button onclick="switchPage('course-documents')" id="nav-course-documents" class="w-full text-left px-4 py-3 rounded-xl text-sm text-slate-600 hover:bg-indigo-50 hover:text-indigo-700 transition flex items-center gap-3"><i class="fas fa-folder-open text-lg w-5 text-center text-indigo-500"></i> คลังเอกสารรายวิชา</button>
             <button onclick="switchPage('notifications')" id="nav-notifications" class="hidden w-full text-left px-4 py-3 rounded-xl text-sm text-slate-600 hover:bg-sky-50 hover:text-sky-700 transition flex items-center gap-3"><i class="fas fa-bell text-lg w-5 text-center text-sky-500"></i> แจ้งเตือน <span id="notification-unread-badge-v1562" class="hidden ml-auto rounded-full bg-rose-500 px-2 py-0.5 text-xs font-bold text-white">0</span></button>
             <button onclick="switchPage('leaderboard')" id="nav-leaderboard" class="w-full text-left px-4 py-3 rounded-xl text-sm text-slate-600 hover:bg-slate-100 transition flex items-center gap-3"><i class="fas fa-trophy text-lg w-5 text-center text-amber-500"></i> กระดานผู้นำ (สะสมแต้ม)</button>
+            <button onclick="switchPage('classroom-activity-expense')" id="nav-classroom-activity-expense" class="w-full text-left px-4 py-3 rounded-xl text-sm font-bold text-violet-700 hover:bg-violet-50 transition flex items-center gap-3"><i class="fas fa-people-group text-lg w-5 text-center"></i> ค่าใช้จ่ายกิจกรรมห้องเรียน</button>
             <button onclick="switchPage('fin-expense')" id="nav-fin-expense" class="w-full text-left px-4 py-3 rounded-xl text-sm text-slate-600 hover:bg-slate-100 transition flex items-center gap-3"><i class="fas fa-history text-lg w-5 text-center"></i> บันทึกบัญชีส่วนกลาง</button>
             <!-- เมนูแอดมิน -->
             <div id="menu-group-admin" class="hidden pt-4 mt-4 border-t border-slate-200">
@@ -1987,6 +1988,32 @@
         </div>
     </div>
 </div>
+           <div id="page-classroom-activity-expense" class="page-view hidden max-w-6xl mx-auto space-y-6">
+                <div class="rounded-2xl border border-violet-200 bg-gradient-to-r from-violet-50 to-indigo-50 p-4 sm:p-5">
+                    <h2 class="text-xl font-black text-violet-950">บัญชีค่าใช้จ่ายกิจกรรมห้องเรียน</h2>
+                    <p class="text-xs text-violet-800 mt-1">บัญชีนี้แยกจากเงินฝากและบัญชีเดิมของ SSSFN โดยไม่เปลี่ยนยอดในหน้าอื่น</p>
+                    <p class="text-[11px] text-slate-600 mt-1">ยอดส่วนแบ่งเป็นข้อมูลบัญชีภายใน ไม่ใช่ยอดที่ต้องชำระเพิ่ม เว้นแต่จะมีการกำหนดระบบเรียกเก็บแยกในอนาคต</p>
+                </div>
+                <section id="classroom-activity-expense-module" class="rounded-2xl border border-violet-200 bg-gradient-to-br from-violet-50 via-white to-indigo-50 p-4 sm:p-5 shadow-sm space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+                        <div><h2 class="text-lg font-black text-violet-900"><i class="fas fa-people-group mr-2"></i>บัญชีค่าใช้จ่ายกิจกรรมห้องเรียน</h2>
+                        <p class="text-[11px] text-violet-800 mt-1">ข้อมูลหน้านี้เป็นการคำนวณค่าใช้จ่ายกิจกรรมจากเงินกองกลาง โดยแยกจากยอดเงินฝากและยอดบัญชีเดิมของระบบ SSSFN</p>
+                        <p class="text-[11px] text-slate-500 mt-1">ยอดส่วนแบ่งเป็นข้อมูลบัญชีภายใน ไม่ใช่ยอดที่ต้องชำระเพิ่ม</p></div>
+                        <div id="cae-admin-form" class="hidden bg-white border border-violet-100 rounded-xl p-3 w-full sm:max-w-md space-y-2">
+                            <div class="font-bold text-sm text-violet-900">บันทึกค่าใช้จ่ายใหม่ (รออนุมัติ)</div>
+                            <input id="cae-title" class="modern-input" maxlength="160" placeholder="ชื่อกิจกรรม / รายการค่าใช้จ่าย">
+                            <div class="grid grid-cols-2 gap-2"><input id="cae-date" type="date" class="modern-input"><select id="cae-room" class="modern-input"></select></div>
+                            <div class="grid grid-cols-2 gap-2"><select id="cae-category" class="modern-input"><option>กิจกรรม</option><option>อุปกรณ์</option><option>อาหารและเครื่องดื่ม</option><option>เดินทาง</option><option>สถานที่</option><option>อื่น ๆ</option></select><input id="cae-amount" type="number" min="0.01" step="0.01" class="modern-input" placeholder="จำนวนเงิน (บาท)"></div>
+                            <textarea id="cae-reason" rows="2" maxlength="500" class="modern-input" placeholder="รายละเอียดและเหตุผลการใช้เงิน"></textarea>
+                            <button onclick="createClassroomActivityExpenseUIV1_()" class="w-full rounded-xl bg-violet-700 hover:bg-violet-800 text-white font-bold py-2.5 text-sm">ส่งรายการให้ผู้ดูแลอีกคนอนุมัติ</button>
+                        </div>
+                    </div>
+                    <div id="cae-summary" class="grid grid-cols-1 sm:grid-cols-3 gap-2"></div>
+                    <div id="cae-list" class="space-y-2"><div class="text-sm text-slate-400">กำลังเตรียมข้อมูลบัญชีค่าใช้จ่ายกิจกรรม...</div></div>
+                </section>
+
+           </div>
+
            <div id="page-fin-expense" class="page-view hidden max-w-6xl mx-auto space-y-6">
                 <!-- Top Summary Financial Cards -->
                 <div id="expense-summary-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -3069,7 +3096,7 @@ async function callBackend(payload) {
         let currentView = 'home'; let currentUserRole = 'guest'; let currentUsername = '';
         let appSettings = { showPublicAttendance: true, notifyAttendance: true, notifySlip: true, notifyActivity: true, activities: [] };
         let users = []; // บัญชีผู้ใช้ต้องมาจากฐานข้อมูลจริงเท่านั้น ไม่สร้าง admin/1234 สำรองในเบราว์เซอร์
-        let rooms = []; let students = []; let txHistory = []; let fundRounds = []; let fundPayments = []; let expenses = []; let activityLogs = []; let timeLogs = []; let randomDrawHistory = []; let pointShopRequests = [];
+        let rooms = []; let students = []; let txHistory = []; let fundRounds = []; let fundPayments = []; let expenses = []; let activityLogs = []; let timeLogs = []; let randomDrawHistory = []; let pointShopRequests = []; let classroomActivityExpenses = [];
 
         let syncTimeout; let syncWorkerTimer = null; let html5QrcodeScanner = null; let autoRefreshInterval; 
         let quickTargetId = ''; let quickScanner = null;
@@ -3281,7 +3308,7 @@ function recalculateDebts() {
 // v15.5.2: txHistory uses stable canonical record keys supplied by Firebase.
 const REALTIME_COLLECTIONS = [
     'users', 'rooms', 'students', 'txHistory', 'fundRounds',
-    'fundPayments', 'expenses', 'activityLogs', 'timeLogs', 'randomDrawHistory', 'pointShopRequests'
+    'fundPayments', 'expenses', 'activityLogs', 'timeLogs', 'randomDrawHistory', 'pointShopRequests', 'classroomActivityExpenses'
 ];
 
 function stableRealtimeJson_(value) {
@@ -3319,6 +3346,7 @@ function realtimeEntityKey_(collection, item) {
         return 'time:' + str(item.date) + ':' + str(item.id != null ? item.id : item.studentId).replace(/-/g, '');
     }
     if (collection === 'pointShopRequests' && item.id != null && item.id !== '') return 'pointShopRequest:' + str(item.id);
+    if (collection === 'classroomActivityExpenses' && item.id != null && item.id !== '') return 'classroomActivityExpense:' + str(item.id);
     if (collection === 'txHistory') {
         if (item.id != null && item.id !== '') return 'txid:' + str(item.id);
         return 'tx:' + [item.date, item.name, item.type, item.amt, item.user].map(str).join('|');
@@ -3363,12 +3391,13 @@ function snapshotRealtimeData_(source) {
         activityLogs: Array.isArray(d.activityLogs) ? d.activityLogs : [],
         timeLogs: Array.isArray(d.timeLogs) ? d.timeLogs : [],
         randomDrawHistory: Array.isArray(d.randomDrawHistory) ? d.randomDrawHistory : [],
-        pointShopRequests: Array.isArray(d.pointShopRequests) ? d.pointShopRequests : []
+        pointShopRequests: Array.isArray(d.pointShopRequests) ? d.pointShopRequests : [],
+        classroomActivityExpenses: Array.isArray(d.classroomActivityExpenses) ? d.classroomActivityExpenses : []
     });
 }
 
 function captureCurrentRealtimeData_() {
-    return snapshotRealtimeData_({ appSettings, users, rooms, students, txHistory, fundRounds, fundPayments, expenses, activityLogs, timeLogs, randomDrawHistory, pointShopRequests });
+    return snapshotRealtimeData_({ appSettings, users, rooms, students, txHistory, fundRounds, fundPayments, expenses, activityLogs, timeLogs, randomDrawHistory, pointShopRequests, classroomActivityExpenses });
 }
 
 function buildRealtimeChanges_(baseline, current) {
@@ -4029,6 +4058,7 @@ function applyLoadedData(d, serverBaselineOverride) {
     timeLogs = Array.isArray(d.timeLogs) ? d.timeLogs : timeLogs;
     randomDrawHistory = Array.isArray(d.randomDrawHistory) ? d.randomDrawHistory : randomDrawHistory;
     pointShopRequests = Array.isArray(d.pointShopRequests) ? d.pointShopRequests : pointShopRequests;
+    classroomActivityExpenses = Array.isArray(d.classroomActivityExpenses) ? d.classroomActivityExpenses : classroomActivityExpenses;
 
     if (currentUserRole === 'guest' && window.currentStudentAuthToken && window.currentGuestStuId) {
         try {
@@ -4037,6 +4067,7 @@ function applyLoadedData(d, serverBaselineOverride) {
         } catch (studentCacheError) { console.warn('Could not save student-scoped cache:', studentCacheError); }
     }
     saveToLocal(false);
+    if (typeof renderClassroomActivityExpenseUIV1_ === 'function') renderClassroomActivityExpenseUIV1_();
     if (typeof updateSidebarBadges === 'function') {
         try { updateSidebarBadges(); } catch (badgeError) { console.warn('Sidebar badge refresh skipped:', badgeError); }
     }
@@ -4066,7 +4097,7 @@ function applyLoadedData(d, serverBaselineOverride) {
 }
         // Keep a local cache for fast page startup, but always reconcile it with server data.
 function saveToLocal(triggerSync = true) {
-    const cache = { appSettings, users, rooms, students, txHistory, fundRounds, fundPayments, expenses, activityLogs, timeLogs, randomDrawHistory, pointShopRequests };
+    const cache = { appSettings, users, rooms, students, txHistory, fundRounds, fundPayments, expenses, activityLogs, timeLogs, randomDrawHistory, pointShopRequests, classroomActivityExpenses };
     try { localStorage.setItem('SSSfnDB', JSON.stringify(cache)); }
     catch (error) { console.warn('บันทึกแคชในเครื่องไม่สำเร็จ:', error); }
 
@@ -4119,6 +4150,7 @@ function saveToLocal(triggerSync = true) {
             timeLogs = p.timeLogs || [];
             randomDrawHistory = Array.isArray(p.randomDrawHistory) ? p.randomDrawHistory : randomDrawHistory;
             pointShopRequests = Array.isArray(p.pointShopRequests) ? p.pointShopRequests : pointShopRequests;
+            classroomActivityExpenses = Array.isArray(p.classroomActivityExpenses) ? p.classroomActivityExpenses : classroomActivityExpenses;
         }
     } catch (error) {
         console.error('อ่านข้อมูลที่เก็บไว้ในเครื่องไม่สำเร็จ:', error);
@@ -4967,6 +4999,9 @@ function refreshVisiblePageDataV15422_(pageId) {
             safe(renderAdminStudentList);
             safe(updateSidebarBadges);
             break;
+        case 'classroom-activity-expense':
+            safe(initClassroomActivityExpenseUIV1_);
+            break;
         case 'fin-expense':
             safe(initExpenseUI);
             safe(renderExpenseTable);
@@ -5048,6 +5083,7 @@ function switchPage(pageId) {
     if (pageId === 'home') { titleText = 'โปรไฟล์ / หน้าหลัก'; titleIcon = '<i class="far fa-user mr-2 text-emerald-500"></i>'; }
     else if (pageId === 'activity') { titleText = 'ลงทะเบียนกิจกรรม'; titleIcon = '<i class="fas fa-map-marker-alt mr-2 text-blue-500"></i>'; }
     else if (pageId === 'fin-expense') { titleText = 'บันทึกบัญชีส่วนกลาง'; titleIcon = '<i class="fas fa-history mr-2 text-indigo-500"></i>'; setTimeout(() => { initExpenseUI(); renderExpenseTable(); }, 50); }
+    else if (pageId === 'classroom-activity-expense') { titleText = 'บัญชีค่าใช้จ่ายกิจกรรมห้องเรียน'; titleIcon = '<i class="fas fa-people-group mr-2 text-violet-600"></i>'; setTimeout(() => { initClassroomActivityExpenseUIV1_(); }, 50); }
     else if (pageId === 'voting') { titleText = 'กระดานโหวตห้องเรียน'; titleIcon = '<i class="fas fa-poll mr-2 text-sky-500"></i>'; }
    
     // (เพิ่ม 2 บรรทัดนี้ต่อท้าย if-else ชุดที่เช็คชื่อหน้าในฟังก์ชัน switchPage)
@@ -18138,6 +18174,40 @@ window.refreshStudentCardQrV1569_ = async function(force) {
         window._sssfnStudentCardQrNextRetryV1569_ = Date.now() + 15000;
     } finally { window._sssfnStudentCardQrBusyV1569_ = false; }
 };
+
+
+// v1 Classroom Activity Expense: isolated ledger, approval separation and student-only allocation projection.
+function classroomExpenseMoneyV1_(satang){return '฿ '+(Number(satang||0)/100).toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function initClassroomActivityExpenseUIV1_(){
+  const form=document.getElementById('cae-admin-form'); if(!form)return;
+  const isAdmin=!!window.currentAuthToken && ['leader','vice','treasurer'].includes(String(currentUserRole||''));
+  form.classList.toggle('hidden',!isAdmin);
+  const roomSel=document.getElementById('cae-room');
+  if(roomSel && !roomSel.dataset.ready){roomSel.innerHTML=(rooms||[]).map(r=>{const v=String(r&& (r.room||r.name)||r||'');return v?`<option value="${escapeHtmlV1567_(v)}">${escapeHtmlV1567_(v)}</option>`:'';}).join('');roomSel.dataset.ready='1';}
+  const date=document.getElementById('cae-date'); if(date&&!date.value)date.value=new Date().toISOString().slice(0,10);
+  renderClassroomActivityExpenseUIV1_();
+}
+function renderClassroomActivityExpenseUIV1_(){
+  const list=document.getElementById('cae-list'),summary=document.getElementById('cae-summary');if(!list||!summary)return;
+  const isAdmin=!!window.currentAuthToken && ['leader','vice','treasurer'].includes(String(currentUserRole||''));
+  const rows=Array.isArray(classroomActivityExpenses)?classroomActivityExpenses:[];
+  const meId=String(window.currentGuestStuId||'').replace(/-/g,'');
+  const visible=isAdmin?rows:rows.filter(r=>r&&['approved','reversed'].includes(String(r.status||''))&&(r.allocations||[]).some(a=>String(a.studentId||'').replace(/-/g,'')===meId));
+  const approved=visible.filter(r=>['approved','reversed'].includes(String(r.status||'')));
+  if(isAdmin){
+    const roomsList=[...new Set((rooms||[]).map(r=>String(r&& (r.room||r.name)||r||'')).filter(Boolean))];
+    summary.innerHTML=roomsList.map(room=>{const income=(fundPayments||[]).reduce((sum,p)=>{const stu=(students||[]).find(x=>String(x.id).replace(/-/g,'')===String(p.studentId).replace(/-/g,''));if(!stu||String(stu.room)!==room||/ตีกลับ|ยกเลิก|ปฏิเสธ/.test(String(p.status||'')))return sum;const round=(fundRounds||[]).find(x=>String(x.id)===String(p.roundId));if(!round)return sum;const expected=Number(round.roomAmounts&&round.roomAmounts[room]!==undefined?round.roomAmounts[room]:round.amt||0);let paid=Number(p.paidAmt||0);if(paid<=0&&String(p.status||'').includes('จ่ายแล้ว'))paid=expected;return sum+Math.min(Math.max(0,Math.round(expected*100)),Math.max(0,Math.round(paid*100)));},0);const spent=approved.filter(r=>String(r.room)===room).reduce((sum,r)=>sum+Number(r.amountSatang||0),0);return `<div class="rounded-xl border border-violet-100 bg-white p-3"><div class="text-xs font-bold text-slate-500">${escapeHtmlV1567_(room)} · เงินกองกลางคงเหลือ</div><div class="text-lg font-black ${income-spent<0?'text-rose-600':'text-violet-800'}">${classroomExpenseMoneyV1_(income-spent)}</div><div class="text-[10px] text-slate-400">รายรับค่าห้องที่บันทึกแล้ว − ค่าใช้จ่ายกิจกรรมที่อนุมัติ</div></div>`;}).join('')||'<div class="text-xs text-slate-400">ยังไม่มีข้อมูลห้องเรียน</div>';
+  }else{
+    const total=visible.reduce((sum,r)=>sum+Number((r.allocations||[]).find(a=>String(a.studentId||'').replace(/-/g,'')===meId)?.amountSatang||0),0);
+    summary.innerHTML=`<div class="rounded-xl border border-violet-100 bg-white p-3 sm:col-span-3"><div class="text-xs font-bold text-slate-500">ยอดค่าใช้จ่ายกิจกรรมส่วนตัวสะสม</div><div class="text-2xl font-black text-violet-800">${classroomExpenseMoneyV1_(total)}</div><div class="text-[10px] text-slate-400">รวมเฉพาะส่วนแบ่งค่าใช้จ่ายกิจกรรมที่อนุมัติแล้วของคุณ</div></div>`;
+  }
+  if(!visible.length){list.innerHTML='<div class="rounded-xl border border-dashed border-violet-200 bg-white/70 p-4 text-sm text-slate-500 text-center">ยังไม่มีรายการค่าใช้จ่ายกิจกรรม</div>';return;}
+  list.innerHTML=visible.map(r=>{const allocation=(r.allocations||[]).find(a=>String(a.studentId||'').replace(/-/g,'')===meId);const own=allocation?Number(allocation.amountSatang||0):0;const status=r.status==='pending'?'รออนุมัติ':r.status==='approved'?'อนุมัติแล้ว':r.status==='reversed'?'กลับรายการแล้ว':r.status==='rejected'?'ปฏิเสธ':'กลับรายการแล้ว';const canReview=isAdmin&&r.status==='pending'&&String(r.createdBy||'')!==String(currentUsername||'');const canReverse=isAdmin&&r.status==='approved'&&!r.reversalPendingId&&String(r.createdBy||'')!==String(currentUsername||'');return `<article class="rounded-xl border border-violet-100 bg-white p-3"><div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2"><div class="min-w-0"><div class="font-bold text-slate-800">${escapeHtmlV1567_(r.title||'ค่าใช้จ่ายกิจกรรม')}</div><div class="text-[11px] text-slate-500 mt-1">${escapeHtmlV1567_(r.activityDate||'')} · ${escapeHtmlV1567_(r.room||'')} · ${escapeHtmlV1567_(r.category||'')}</div><div class="text-[11px] text-slate-500">สมาชิก ณ วันกิจกรรม ${Number(r.memberCountSnapshot||0)} คน</div></div><div class="text-right"><div class="font-black text-violet-800">${classroomExpenseMoneyV1_(Math.abs(Number(r.amountSatang||0)))}</div><span class="inline-block text-[10px] font-bold rounded-full px-2 py-1 ${['approved','reversed'].includes(String(r.status||''))?'bg-emerald-50 text-emerald-700':r.status==='pending'?'bg-amber-50 text-amber-700':'bg-slate-100 text-slate-500'}">${status}</span></div></div>${!isAdmin&&['approved','reversed'].includes(String(r.status||''))?`<div class="mt-2 rounded-lg bg-violet-50 p-2 text-xs text-violet-900">ส่วนแบ่งค่าใช้จ่ายของฉัน: <b>${classroomExpenseMoneyV1_(own)}</b></div>`:''}${isAdmin?`<div class="mt-2 text-[10px] text-slate-500">ผู้บันทึก: ${escapeHtmlV1567_(r.createdBy||'-')} · ผู้อนุมัติ: ${escapeHtmlV1567_(r.approvedBy||'-')} · เหตุผล: ${escapeHtmlV1567_(r.reason||'-')}</div>`:''}${canReview?`<div class="mt-3 flex flex-wrap gap-2"><button onclick="reviewClassroomActivityExpenseUIV1_('${r.id}','approve')" class="rounded-lg bg-emerald-600 text-white px-3 py-2 text-xs font-bold">อนุมัติ</button><button onclick="reviewClassroomActivityExpenseUIV1_('${r.id}','reject')" class="rounded-lg bg-rose-50 text-rose-700 px-3 py-2 text-xs font-bold">ปฏิเสธ</button></div>`:''}${canReverse?`<button onclick="reverseClassroomActivityExpenseUIV1_('${r.id}')" class="mt-3 rounded-lg bg-rose-50 text-rose-700 px-3 py-2 text-xs font-bold">ส่งคำขอกลับรายการ (รออนุมัติ)</button>`:''}</article>`;}).join('');
+}
+async function refreshClassroomActivityExpenseV1_(){const res=await callBackend({action:window.currentAuthToken?'loadAll':'loadPublicData'});if(!res||res.status!=='success'||!res.data)throw new Error(res&&res.message||'โหลดข้อมูลบัญชีไม่สำเร็จ');if(window.currentAuthToken){classroomActivityExpenses=Array.isArray(res.data.classroomActivityExpenses)?res.data.classroomActivityExpenses:[];}else{classroomActivityExpenses=Array.isArray(res.data.classroomActivityExpenses)?res.data.classroomActivityExpenses:[];}renderClassroomActivityExpenseUIV1_();}
+async function createClassroomActivityExpenseUIV1_(){try{if(!window.currentAuthToken)throw new Error('กรุณาเข้าสู่ระบบผู้ดูแลก่อน');const entry={title:document.getElementById('cae-title').value.trim(),activityDate:document.getElementById('cae-date').value,room:document.getElementById('cae-room').value,category:document.getElementById('cae-category').value,amount:document.getElementById('cae-amount').value};const reason=document.getElementById('cae-reason').value.trim();const res=await callBackend({action:'createClassroomActivityExpenseV1',entry,reason});if(res.status!=='success')throw new Error(res.message||'บันทึกไม่สำเร็จ');await refreshClassroomActivityExpenseV1_();['cae-title','cae-amount','cae-reason'].forEach(id=>document.getElementById(id).value='');if(typeof Swal!=='undefined')Swal.fire({icon:'success',title:'ส่งรายการรออนุมัติแล้ว',text:'รายการยังไม่กระทบยอดเงินกองกลางจนกว่าจะได้รับอนุมัติ'});}catch(e){if(typeof Swal!=='undefined')Swal.fire({icon:'error',title:'บันทึกไม่สำเร็จ',text:e.message});else alert(e.message);}}
+async function reviewClassroomActivityExpenseUIV1_(id,mode){let reason='';if(mode==='reject'||mode==='approve'){if(typeof Swal!=='undefined'){const ask=await Swal.fire({title:mode==='approve'?'ยืนยันอนุมัติรายการ?':'ระบุเหตุผลการปฏิเสธ',input:'text',inputPlaceholder:'เหตุผล / หมายเหตุ',showCancelButton:true,confirmButtonText:'ยืนยัน'});if(!ask.isConfirmed)return;reason=String(ask.value||'').trim();}else reason=mode==='reject'?'ปฏิเสธรายการ':'อนุมัติรายการ';}const action=mode==='approve'?'approveClassroomActivityExpenseV1':'rejectClassroomActivityExpenseV1';const res=await callBackend({action,id,reason});if(res.status!=='success'){if(typeof Swal!=='undefined')Swal.fire({icon:'error',text:res.message||'ดำเนินการไม่สำเร็จ'});return;}await refreshClassroomActivityExpenseV1_();}
+async function reverseClassroomActivityExpenseUIV1_(id){if(typeof Swal==='undefined')return;const ask=await Swal.fire({title:'กลับรายการค่าใช้จ่าย?',input:'text',inputPlaceholder:'ระบุเหตุผลที่ต้องกลับรายการ',showCancelButton:true,confirmButtonText:'ยืนยันกลับรายการ'});if(!ask.isConfirmed||!String(ask.value||'').trim())return;const res=await callBackend({action:'reverseClassroomActivityExpenseV1',id,reason:String(ask.value).trim()});if(res.status!=='success'){Swal.fire({icon:'error',text:res.message||'กลับรายการไม่สำเร็จ'});return;}await refreshClassroomActivityExpenseV1_();Swal.fire({icon:'success',title:'กลับรายการแล้ว',text:'ระบบเก็บรายการเดิมและบันทึกรายการกลับบัญชีแยกไว้'});}
 
 </script>
 
