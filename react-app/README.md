@@ -6,7 +6,7 @@ The repository-root index.html and logo-2.png remain the authoritative legacy so
 
 ## Requirements
 
-- Node.js 22.12+
+- Node.js 22.19+
 - npm 10+
 
 ## Local development
@@ -58,7 +58,7 @@ Connect the repository through Cloudflare Pages Git integration and set:
 - Build command: npm run build
 - Build output directory: dist
 - Production branch during the migration/UAT period: migration/react-vite-scaffold
-- Node version: 22.12.0
+- Node version: 22.19.0
 
 Under Settings → Variables and Secrets, add SSSFN_GAS_WEB_APP_URL separately for Preview and Production. For initial validation, set the Preview value to a dedicated STAGING Apps Script Web App /exec URL connected to a copy of the data. Do not point Preview at the live Production GAS endpoint. Keep the endpoint server-side; it is not embedded in the built browser HTML.
 
