@@ -1,8 +1,8 @@
 # SSSFN V2 — React + Vite compatibility migration
 
-The React/Vite application is deployed as a same-origin shell around the existing SSSFN runtime while native React modules are migrated and verified one at a time. This avoids replacing working finance, authentication, QR, document, activity, and realtime flows with placeholders.
+The React/Vite application is deployed as a same-origin shell around the existing SSSFN runtime while native React modules are migrated and verified one at a time. This preserves the existing finance, authentication, QR, document, activity, and realtime flows instead of replacing them with demo data.
 
-The root index.html and logo-2.png remain the authoritative legacy source files and are not modified by this migration branch.
+The repository-root index.html and logo-2.png remain the authoritative legacy source files and are not modified by the build scripts.
 
 ## Requirements
 
@@ -17,7 +17,9 @@ npm install
 npm run dev
 ```
 
-The predev script copies the current repository-root index.html and logo-2.png into react-app/public/legacy/. The React shell opens that same-origin runtime in an iframe. Local storage, session storage, browser camera/geolocation permissions, and the existing GAS request flow therefore continue to use the current site's origin.
+The predev script copies the repository-root index.html and logo-2.png into react-app/public/legacy/. Local development keeps the original GAS API URL, so use only a staging Apps Script deployment and staging data when testing mutations.
+
+The React shell opens the legacy runtime in a same-origin iframe. This retains its local/session storage, Google Identity flow, browser camera/geolocation access, and existing application routes.
 
 ## Tests and production build
 
@@ -27,36 +29,45 @@ npm run build
 npm run preview
 ```
 
-The prebuild script refreshes the compatibility runtime from the repository root before Vite builds. The resulting static site must contain:
+The prebuild script copies the root HTML and rewrites only its data-api-url attribute to /api/sssfn-gas. It does not change the checked-in root index.html. The Cloudflare Pages Function at functions/api/sssfn-gas.ts forwards the original text/plain JSON request to the GAS endpoint and follows Google's ContentService redirect server-side.
+
+The build verifies that these assets exist and that the browser bundle does not contain a direct script.google.com API URL:
 
 - dist/index.html — React entry point
-- dist/legacy/index.html — preserved SSSFN application
+- dist/_routes.json — Functions execute only for /api/* paths
+- dist/legacy/index.html — preserved SSSFN application with same-origin API route
 - dist/legacy/logo-2.png — existing logo asset
 
-The compatibility copy is generated during development/build and is intentionally ignored by Git. Do not edit generated files; update the root legacy source or the preparation script instead.
+The compatibility copy is generated during build and intentionally ignored by Git. Do not edit generated files; update the root legacy source or preparation script instead.
 
-## Cloudflare Pages
+## Cloudflare Pages setup
 
-Set the project build settings to:
+Connect the repository through Cloudflare Pages Git integration and set:
 
 - Root directory: react-app
 - Build command: npm run build
 - Build output directory: dist
+- Production branch during the migration/UAT period: migration/react-vite-scaffold
 - Node version: 22.12.0
 
-The Pages origin must be added to the existing Google OAuth client's authorized JavaScript origins before Google Sign-In can work on that new hostname. Do not replace the OAuth client ID, GAS Web App URL, Firebase project, or Pusher public app key with guessed values. Verify Google login, student/admin token restoration, GAS reads/writes, and realtime delivery on the preview hostname before routing users to it.
+Under Settings → Variables and Secrets, add SSSFN_GAS_WEB_APP_URL separately for Preview and Production. For initial validation, set the Preview value to a dedicated STAGING Apps Script Web App /exec URL connected to a copy of the data. Do not point Preview at the live Production GAS endpoint. Keep the endpoint server-side; it is not embedded in the built browser HTML.
+
+Before Google Sign-In can work on a new pages.dev or custom hostname, add that hostname to the existing Google OAuth client's authorized JavaScript origins. Keep the existing Google Client ID. Also verify any Firebase authorized domains or sign-in restrictions that apply to the project; do not change the Firebase project or relax security rules to make the preview work.
+
+Cloudflare Pages Functions are routed from the functions directory. The generated _routes.json limits Function invocation to /api/* so the static HTML/assets continue to be served as static content.
 
 ## Current migration boundary
 
-- The compatibility route preserves the existing legacy implementation and its current backend/API contracts.
-- This does not mean the legacy code has already been rewritten as native React. Replace individual iframe-backed screens only after the matching module has characterization tests and backend behavior has been verified.
-- The GAS server source is not present in this repository. Server-side changes cannot be safely made from this branch alone.
-- No Cloudflare/Vercel deployment, OAuth-console change, production data migration, or Production cutover is performed by these scripts.
+- The current runtime is a compatibility bridge: the legacy app is still rendered inside an iframe. The 18 legacy modules have not yet been rewritten as native React pages.
+- The GAS source is present in the user's private working files, but must not be committed raw to this public repository because it contains a hard-coded Facebook Page Access Token and a test helper referencing a real student's name. The backend must be secret-audited and staged separately before any server-side deployment.
+- No Cloudflare/Vercel deployment, OAuth-console change, Apps Script deployment, production data migration, or Production cutover is performed by these scripts.
+- Cloudflare Preview is not ready for real users until the staging GAS endpoint, Preview OAuth origin, Firebase access, Pusher delivery, and student/admin sessions pass end-to-end tests.
 
 ## Migration invariants
 
 1. Keep backend authorization authoritative; frontend role checks are navigation/UI only.
-2. Preserve the current API actions and token scopes until a verified backend replacement exists.
+2. Preserve the existing API actions, token scopes, Firebase project, Spreadsheet/Drive IDs, Pusher settings, and Script Properties until verified replacements exist.
 3. Preserve all existing money calculations and audit history. Student overpayments remain personal deposit (dep) until actually applied to a room-bill payment; never count them as central room funds early or twice.
-4. Preserve conflict rejection, idempotency, save-before-signal ordering, and realtime delta behavior.
-5. Migrate one module at a time and test both student and administrator roles before changing its route.
+4. Keep Classroom Activity Expense separate from the legacy finance ledger. Pending/rejected entries must not change central fund balance; the submitter cannot approve their own entry; reversals require another approver.
+5. Preserve conflict rejection, idempotency, save-before-signal ordering, and realtime delta behavior.
+6. Migrate one module at a time and test both student and administrator roles before changing its route.
