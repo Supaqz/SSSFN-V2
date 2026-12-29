@@ -27,6 +27,7 @@
   },
   "include": [
     "src",
+    "functions/**/*.ts",
     "vite.config.ts",
     "tailwind.config.ts"
   ]
