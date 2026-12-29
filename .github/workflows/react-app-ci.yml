@@ -1,0 +1,34 @@
+name: React scaffold CI
+
+on:
+  push:
+    branches:
+      - migration/react-vite-scaffold
+    paths:
+      - "react-app/**"
+      - ".github/workflows/react-app-ci.yml"
+  pull_request:
+    paths:
+      - "react-app/**"
+      - ".github/workflows/react-app-ci.yml"
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: react-app
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.12.0"
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Run tests
+        run: npm run test:run
+      - name: Build
+        run: npm run build
