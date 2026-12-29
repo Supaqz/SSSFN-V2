@@ -32,3 +32,10 @@ jobs:
         run: npm run test:run
       - name: Build
         run: npm run build
+      - name: Upload Cloudflare Pages artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: sssfn-v2-cloudflare-pages
+          path: react-app/dist
+          if-no-files-found: error
+          retention-days: 14
