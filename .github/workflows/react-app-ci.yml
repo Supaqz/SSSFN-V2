@@ -32,6 +32,27 @@ jobs:
         run: npm run test:run
       - name: Build
         run: npm run build
+      - name: Smoke test Cloudflare Pages Function routing
+        shell: bash
+        run: |
+          npx wrangler pages dev dist --ip 127.0.0.1 --port 8788 --log-level error > /tmp/sssfn-pages.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          status=""
+          for attempt in $(seq 1 30); do
+            status=$(curl -sS -o /tmp/sssfn-pages-response.json -w "%{http_code}" http://127.0.0.1:8788/api/sssfn-gas || true)
+            if [ "$status" = "405" ]; then
+              break
+            fi
+            sleep 1
+          done
+          if [ "$status" != "405" ]; then
+            cat /tmp/sssfn-pages.log
+            cat /tmp/sssfn-pages-response.json || true
+            echo "Expected POST-only Pages Function to return HTTP 405 for GET; received $status"
+            exit 1
+          fi
+          echo "Cloudflare Pages Function route smoke test passed (GET correctly returns 405)."
       - name: Upload Cloudflare Pages artifact
         uses: actions/upload-artifact@v4
         with:
