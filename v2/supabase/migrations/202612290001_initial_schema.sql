@@ -344,8 +344,6 @@ alter table public.resource_usage_snapshots enable row level security;
 create policy "rooms readable to authenticated" on public.rooms for select to authenticated using (true);
 create policy "profile self or privileged read" on public.user_profiles for select to authenticated
   using (id = auth.uid() or public.has_any_role(array['Leader','Deputy','Auditor']));
-create policy "profile self update" on public.user_profiles for update to authenticated
-  using (id = auth.uid()) with check (id = auth.uid());
 create policy "roles self or leader read" on public.user_roles for select to authenticated
   using (user_id = auth.uid() or public.has_any_role(array['Leader','Auditor']));
 create policy "members self or room manager read" on public.room_memberships for select to authenticated
@@ -366,8 +364,8 @@ create policy "slip allocations own or room finance read" on public.slip_bill_al
   using (exists (select 1 from public.student_bills b where b.id = student_bill_id and b.user_id = auth.uid())
     or exists (select 1 from public.payment_slips s where s.id = slip_id and s.room_id is not null and public.has_room_role(s.room_id, array['Leader','Deputy','Treasurer','Auditor'])));
 create policy "activity expenses room read" on public.classroom_activity_expenses for select to authenticated
-  using (public.has_room_role(room_id, array['Leader','Deputy','Treasurer','ActivityManager','Auditor']) or exists (
-    select 1 from public.room_memberships m where m.room_id = room_id and m.user_id = auth.uid() and m.is_active
+  using (public.has_room_role(classroom_activity_expenses.room_id, array['Leader','Deputy','Treasurer','ActivityManager','Auditor']) or exists (
+    select 1 from public.room_memberships m where m.room_id = classroom_activity_expenses.room_id and m.user_id = auth.uid() and m.is_active
   ));
 create policy "visible events read" on public.events for select to authenticated
   using (is_visible = true or public.has_any_role(array['Leader','Deputy','ActivityManager']));
@@ -383,8 +381,6 @@ create policy "courses authenticated read" on public.courses for select to authe
 create policy "published docs or own pending docs read" on public.course_documents for select to authenticated
   using (status = 'approved' or uploader_user_id = auth.uid() or public.has_any_role(array['Leader','Deputy']));
 create policy "own notifications read" on public.notifications for select to authenticated using (user_id = auth.uid());
-create policy "own notifications update" on public.notifications for update to authenticated
-  using (user_id = auth.uid()) with check (user_id = auth.uid());
 create policy "own email history read" on public.email_queue for select to authenticated using (recipient = (select email from public.user_profiles where id = auth.uid()));
 create policy "audit privileged read" on public.audit_log for select to authenticated
   using (public.has_any_role(array['Leader','Auditor']));
