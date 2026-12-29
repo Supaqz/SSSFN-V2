@@ -17,7 +17,17 @@ npm install
 npm run dev
 ```
 
-The predev script copies the repository-root index.html and logo-2.png into react-app/public/legacy/. Local development keeps the original GAS API URL, so use only a staging Apps Script deployment and staging data when testing mutations.
+The predev script copies the repository-root index.html and logo-2.png into react-app/public/legacy/. The plain Vite dev server retains the original GAS API URL, so use only a staging Apps Script deployment and staging data when testing mutations.
+
+For a local test that includes the Cloudflare Pages Function and the same-origin GAS proxy:
+
+```bash
+cp .dev.vars.example .dev.vars
+# Edit .dev.vars and replace the placeholder with the STAGING Apps Script /exec URL.
+npm run dev:pages
+```
+
+The local Pages preview listens at http://127.0.0.1:8788. A GET request to /api/sssfn-gas should return 405 (the route is POST-only). Use the browser through that local Pages preview to verify the app; do not use a Production GAS URL for local mutation tests.
 
 The React shell opens the legacy runtime in a same-origin iframe. This retains its local/session storage, Google Identity flow, browser camera/geolocation access, and existing application routes.
 
@@ -54,7 +64,7 @@ Under Settings → Variables and Secrets, add SSSFN_GAS_WEB_APP_URL separately f
 
 Before Google Sign-In can work on a new pages.dev or custom hostname, add that hostname to the existing Google OAuth client's authorized JavaScript origins. Keep the existing Google Client ID. Also verify any Firebase authorized domains or sign-in restrictions that apply to the project; do not change the Firebase project or relax security rules to make the preview work.
 
-Cloudflare Pages Functions are routed from the functions directory. The generated _routes.json limits Function invocation to /api/* so the static HTML/assets continue to be served as static content.
+Cloudflare Pages Functions are routed from the functions directory. The generated _routes.json limits Function invocation to /api/* so the static HTML/assets continue to be served as static content. The same route and environment setup can be exercised locally through Wrangler using the ignored .dev.vars file.
 
 ## Current migration boundary
 
