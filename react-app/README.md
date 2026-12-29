@@ -1,6 +1,11 @@
 # SSSFN V2 — React migration scaffold
 
-This folder is an isolated React + Vite + TypeScript starting point. The legacy root `index.html` and its assets are intentionally untouched.
+This is an isolated React + Vite + TypeScript application. The legacy root `index.html` and `logo-2.png` remain untouched.
+
+## Requirements
+
+- Node.js 20.19+ or 22.12+
+- npm 10+
 
 ## Local development
 
@@ -10,19 +15,32 @@ npm install
 npm run dev
 ```
 
-## Production build
+## Tests and build
 
 ```bash
+npm run test:run
 npm run build
 npm run preview
 ```
 
-Vite outputs to `react-app/dist`. For Cloudflare Pages, set the project root directory to `react-app`, build command to `npm run build`, and output directory to `dist`.
+The build output is `react-app/dist`. For Cloudflare Pages, set:
 
-## Safety boundary
+- Root directory: `react-app`
+- Build command: `npm run build`
+- Build output directory: `dist`
 
-- No production API calls are enabled.
-- Do not add secrets or production credentials to source control.
-- Backend authentication and role authorization remain server responsibilities.
-- Preserve legacy finance calculations and data semantics during later migration; add regression tests before switching traffic.
-- This scaffold does not replace the current production site and has not been deployed.
+## Current safety boundary
+
+- No production API requests or authentication flows are enabled.
+- No Firebase, Google Identity, GAS, or Pusher credentials are included.
+- The Auth and Role contexts are placeholders only; backend authorization remains authoritative.
+- The existing root-level production entry is not modified by this scaffold.
+- No deployment or production data migration is performed.
+
+## Migration rules
+
+1. Preserve the legacy API contract until each endpoint has a verified replacement.
+2. Port finance calculations with characterization/regression tests before switching any user traffic.
+3. Keep student overpayments in personal deposit (`dep`) until actually applied to a room-bill payment; do not count them as central room funds early or twice.
+4. Keep audit, idempotency, conflict rejection, and backend authorization requirements.
+5. Add a module-level migration note and tests before replacing any legacy screen.
